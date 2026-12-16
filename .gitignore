@@ -1,0 +1,10 @@
+bin/
+obj/
+artifacts/
+.vs/
+.vscode/
+*.user
+*.suo
+*.png
+!docs/**/*.png
+!site-preview/assets/screenshots/*.png
