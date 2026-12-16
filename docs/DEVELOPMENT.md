@@ -2,26 +2,29 @@
 
 Last updated: 2026-12-16
 
-## Phase 1 prototype status
+## First 3D prototype status
 
 | Area | Status |
 | --- | --- |
-| Native Windows desktop app | Implemented with .NET 8 WinForms |
-| One playable Tokyo-inspired district | Implemented as a procedurally drawn 2D night map |
-| Driving and chase camera | Implemented with a compact arcade-simulation model |
-| Speedometer, tachometer, gear, minimap | Implemented |
-| Rain and visual-density settings | Implemented as rendering and grip modifiers |
-| Garage and original car selection | Implemented, three fictional cars |
-| Power tuning | Five credit-funded levels; changes acceleration and top speed |
-| Local progression save | Implemented |
-| Four-checkpoint time route and drift rewards | Implemented |
-| 3D Unreal/Chaos/Nanite/Lumen | Not implemented; Unreal was not installed in the build environment |
-| 30 licensed or 3D cars | Not implemented |
-| Anime characters and story | Not implemented |
-| Audio, controller, pedestrians, Linux | Not implemented |
-| Multiplayer / car meets | Not implemented |
-| Public download release | Pending a tested distributable build and GitHub release |
+| Native Windows desktop app | .NET 8 WPF application |
+| Perspective 3D scene | Procedural geometry, original car meshes, city blocks and skyline |
+| Driving | Keyboard steering, acceleration, reverse, brake, handbrake and nitro |
+| Traffic | Small set of moving vehicles on the avenue |
+| Garage | Four fictional cars and five power-tune levels |
+| Graphics | Low / Medium / High / Ultra / Custom; custom detail slider |
+| Display | Window size, fullscreen and 30 / 60 / 120 FPS timer cap |
+| Environment | Night / sunset / day lighting, clear / rain and wet-road grip |
+| Camera and lights | Chase / bonnet view and toggleable headlights |
+| Settings and save data | Local JSON stores graphics, car choice, credits and tune level |
+| Unreal Engine 5 / Nanite / Lumen | Not implemented; this environment has no Unreal Engine installation |
+| High-detail vehicle assets | Not implemented; vehicles use original procedural prototype geometry |
+| Characters, story and licensed cars | Not implemented |
+| Audio, controller, pedestrians and multiplayer | Not implemented |
+| Linux | Not implemented |
 
 ## Technical direction
 
-This vertical slice chooses a native Windows desktop app so driving can be played without a browser. The current renderer is 2D GDI+ and all objects are original procedural placeholder art. If the project grows toward the requested large 3D world, the next engineering milestone is a real 3D engine/content pipeline, not relabeling this prototype as UE5.
+A real WPF `Viewport3D` renders perspective 3D meshes in a native Windows application. The scene and vehicles are generated from original geometry at runtime. Graphics profiles vary city building count, facade detail, signs, street props and rain density. Settings are persisted under `%LOCALAPPDATA%\NeonDriveTokyo\settings.json`.
+
+This is an executable 3D prototype, not an Unreal project or a representation of AAA production quality. The next major milestone for a full open world is migration to a dedicated game engine and authored 3D assets.
+

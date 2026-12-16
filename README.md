@@ -1,22 +1,26 @@
 # NEON DRIVE: TOKYO
 
-**First playable · Windows PC · version 0.1.0**
+**First playable 3D prototype · Windows x64 · v0.2.0**
 
-A small, native Windows driving game built as a real, buildable first step toward the larger NEON DRIVE: TOKYO project. It uses C# and Windows Forms with a custom 2D renderer; it is not an Unreal Engine project and it does not claim to be the requested AAA 3D game.
+NEON DRIVE: TOKYO is a native Windows desktop driving prototype built with .NET 8 and WPF 3D. It draws its city and cars from original procedural 3D geometry; no third-party vehicle models or marks are used.
 
-## Play
+## Download and play
 
-1. Install the **.NET 8 Desktop Runtime** for Windows x64, or use the self-contained ZIP attached to a GitHub Release when one exists.
-2. Download `NEON-DRIVE-TOKYO-win-x64.zip` from the Releases page.
-3. Extract the ZIP and run `NeonDriveTokyo.exe`.
+1. Open the [latest GitHub Release](https://github.com/FluxiDev/NEON-DRIVE-TOKYO/releases/latest).
+2. Download `NEON-DRIVE-TOKYO-win-x64.zip` and extract it.
+3. Run `NeonDriveTokyo.exe`.
 
-This workspace also contains the tested, self-contained local package at `artifacts/NEON-DRIVE-TOKYO-win-x64.zip`. It is not a GitHub Release download yet.
+The release ZIP is self-contained and includes the .NET runtime. It is for Windows x64.
 
-For source builds, install the .NET 8 SDK and run:
+## Playable features
 
-```powershell
-dotnet run --project .\NEON-DRIVE-TOKYO.csproj
-```
+- A perspective 3D Tokyo-inspired night avenue with procedural buildings, neon signs, lane markings, street lights, distant skyline and moving traffic.
+- Four original fictional JDM-inspired cars, garage selection and five power-tune levels.
+- Keyboard driving, handbrake drifting, nitro, chase and bonnet cameras, working headlights and a speed / gear / RPM display.
+- Clear or rainy weather; wet-road grip changes while rain streaks are visible.
+- Night, sunset and daytime lighting presets.
+- Graphics settings for Low, Medium, High, Ultra or Custom world detail, window resolution, frame-rate cap, fullscreen and camera.
+- Settings, selected car, credits and tune level saved locally.
 
 ## Controls
 
@@ -25,65 +29,47 @@ dotnet run --project .\NEON-DRIVE-TOKYO.csproj
 | W / Up | Accelerate |
 | S / Down | Brake / reverse |
 | A / D or Left / Right | Steer |
-| Space | Handbrake / initiate a drift |
+| Space | Handbrake / drift |
 | Shift | Nitro |
-| Enter | Start a four checkpoint route |
-| R | Toggle rain |
-| F2 | Cycle Low, Medium, High, Ultra visual density |
-| M | Switch automatic/manual transmission |
-| Q / E | Shift down/up in manual mode |
-| Escape | Pause / resume |
-| G (menu) | Open garage |
-| A / D (garage) | Choose an original car |
-| U (garage) | Buy a power tune for 900 CR |
+| C | Switch chase / bonnet camera |
+| F | Toggle headlights |
+| Enter | Start from the title screen |
+| Escape | Pause / resume or leave a menu |
+| Left / Right in Garage | Select car |
 
-## What's playable now
+## Settings and saves
 
-- A free-roam night district drawn by the game itself, with procedural blocks, road grids, lane markings, neon edges, street labels and lightweight traffic.
-- A keyboard-driven car with acceleration, braking, reverse, steering, lateral grip, handbrake, wet-road grip changes, nitro, gears and RPM display.
-- Three original fictional cars, a garage, five purchasable engine tune levels, four visual-density presets, rain toggle, route checkpoints, drift rewards and a local save file.
-- HUD with speed, revs, gear, minimap, credits, route state and drift points.
-- A native 1440 × 900 resizable game window. Keyboard controls work throughout; mouse selection works in the main menu.
+Open **Settings / Graphics** from the title screen or pause menu. The Custom preset uses the world-detail slider. Settings are written to `%LOCALAPPDATA%\NeonDriveTokyo\settings.json`.
 
-The driving model is deliberately a compact arcade-simulation prototype. It is not wheel-level tire physics. The current build has no licensed vehicles, 3D assets, pedestrians, story, online play, Linux build, controller mapping, audio, day/night simulation, snow, damage or full city streaming. These are future work, not implemented features.
+## Build from source
 
-## Save data
+Install the .NET 8 SDK on Windows, then run:
 
-The game stores credits, selected car, tune level, visual preset, best drift and best route time under:
+~~~powershell
+dotnet restore .\NEON-DRIVE-TOKYO.csproj
+dotnet publish .\NEON-DRIVE-TOKYO.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o .\artifacts\publish
+Compress-Archive -Path .\artifacts\publish\* -DestinationPath .\artifacts\NEON-DRIVE-TOKYO-win-x64.zip -Force
+~~~
 
-```text
-%LOCALAPPDATA%\NeonDriveTokyo\save.json
-```
+The GitHub Actions workflow builds the Windows ZIP for `v*` tags and attaches it to the matching Release.
 
-## Build and smoke check
+## Current scope
 
-```powershell
-dotnet build .\NEON-DRIVE-TOKYO.csproj -c Release
-.\scripts\smoke-test.ps1
-```
-
-The smoke check validates road geometry and the renderer, then captures a PNG through the same game renderer. The repository workflow builds on Windows and attaches a zipped publish output to version tags. A downloadable release is not advertised until a real release asset exists.
+This is an early 3D driving slice, not the planned AAA open-world game. The city is one compact procedural district and the cars are geometric prototypes. It does not yet include Unreal Engine, Nanite/Lumen, high-detail licensed cars, pedestrians, anime characters, story missions, audio, multiplayer, Linux support or a streamed Japan-sized map. Those features are not represented as working in this build.
 
 ## Project layout
 
-```text
-NEON-DRIVE-TOKYO.csproj    Windows desktop application
-Program.cs                Application entry point and capture mode
-GameForm.cs               Renderer, input, driving loop, garage and save system
-docs/                     Development status and release steps
+~~~text
+NEON-DRIVE-TOKYO.csproj   Windows WPF 3D application
+Program.cs                Application entry point
+MainWindow.cs             Menus, driving, settings and HUD
+Scene3D.cs                Procedural 3D city, traffic and car geometry
+GameSettings.cs           Saved settings and graphics presets
+docs/                     Development status and release instructions
 .github/workflows/        Windows build and release automation
-```
-
-## Roadmap
-
-1. First playable: driving, camera, HUD and one original night district.
-2. Improve collision, vehicle handling, traffic behavior, input options and audio.
-3. Add a content pipeline and migrate to a supported 3D engine for real 3D assets and a larger streamed world.
-4. Add character, story and race content after the driving foundation.
-5. Add online play only with a real server implementation and testing.
-
-See [development status](docs/DEVELOPMENT.md) and [release guide](docs/RELEASING.md).
+~~~
 
 ## License
 
-Source code is MIT licensed. The game uses original placeholder vehicle names and code-drawn art. No car-maker marks, third-party screenshots, music or models are included.
+Source code is MIT licensed. Vehicle names, geometry, interface and procedural graphics are original fictional content.
+
