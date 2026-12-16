@@ -9,9 +9,8 @@ internal sealed class Scene3D
     private static readonly MeshGeometry3D UnitCube = MakeCube();
     private readonly ModelVisual3D cityVisual = new();
     private readonly ModelVisual3D carVisual = new();
-    private readonly Model3DGroup carModel = new();
-    private readonly List<AxisAngleRotation3D> wheelRotations = new();
-    private readonly List<AxisAngleRotation3D> wheelSteering = new();
+    private readonly ImportedCar?[] carAssets = new ImportedCar?[GameCars.All.Length];
+    private IReadOnlyList<WheelMotion> wheelMotions = Array.Empty<WheelMotion>();
     private readonly List<(double X, double Z, double Speed, double Phase)> traffic = new();
     private readonly List<ModelVisual3D> trafficVisuals = new();
     private GameSettings settings = new();
@@ -37,7 +36,7 @@ internal sealed class Scene3D
     {
         viewport.Camera = Camera;
         cityVisual.Content = city;
-        carVisual.Content = carModel;
+        carVisual.Content = new Model3DGroup();
         viewport.Children.Add(cityVisual);
         viewport.Children.Add(carVisual);
     }
@@ -47,8 +46,6 @@ internal sealed class Scene3D
         settings = nextSettings;
         cityVisual.Children.Clear();
         city = new Model3DGroup();
-        wheelRotations.Clear();
-        wheelSteering.Clear();
         city.Children.Add(new AmbientLight(settings.TimeOfDay == "Day"
             ? Color.FromRgb(154, 171, 187)
             : settings.TimeOfDay == "Sunset" ? Color.FromRgb(64, 46, 75) : Color.FromRgb(30, 39, 61)));
@@ -74,13 +71,18 @@ internal sealed class Scene3D
         carHeading = heading;
         carSpeed = speed;
         var transform = new Transform3DGroup();
+        // The GLB collection is authored nose-first along -X; this rotates its nose to the game's +Z road direction.
+        transform.Children.Add(new RotateTransform3D(new AxisAngleRotation3D(new Vector3D(0, 1, 0), 90)));
         transform.Children.Add(new RotateTransform3D(new AxisAngleRotation3D(new Vector3D(0, 1, 0), heading * 180 / Math.PI)));
         transform.Children.Add(new TranslateTransform3D(x, 0, z));
         carVisual.Transform = transform;
 
         var spin = speed * dt * 155;
-        foreach (var rotation in wheelRotations) rotation.Angle += spin;
-        foreach (var rotation in wheelSteering) rotation.Angle = steering * 23;
+        for (var i = 0; i < wheelMotions.Count; i++)
+        {
+            wheelMotions[i].Spin.Angle += spin;
+            wheelMotions[i].Steering.Angle = i < 2 ? steering * 23 : 0;
+        }
 
         var forwardX = Math.Sin(heading);
         var forwardZ = Math.Cos(heading);
@@ -279,51 +281,15 @@ internal sealed class Scene3D
 
     private Model3DGroup BuildCar(int selectedCar)
     {
-        carModel.Children.Clear();
-        var paints = new[]
+        var index = Math.Clamp(selectedCar, 0, carAssets.Length - 1);
+        var imported = carAssets[index] ??= GltfCarAsset.Load(GameCars.Get(index));
+        wheelMotions = imported.Wheels;
+        foreach (var wheel in wheelMotions)
         {
-            Color.FromRgb(27, 129, 210), Color.FromRgb(236, 70, 116), Color.FromRgb(242, 154, 52), Color.FromRgb(156, 100, 235)
-        };
-        var paint = MakeMaterial(paints[selectedCar % paints.Length], false, 0.8);
-        var dark = MakeMaterial(Color.FromRgb(10, 17, 28), false, 0.55);
-        var glass = MakeMaterial(Color.FromRgb(25, 62, 86), false, 0.95);
-        var tire = MakeMaterial(Color.FromRgb(11, 14, 20), false, 0.22);
-        var hub = MakeMaterial(Color.FromRgb(146, 178, 200), false, 0.86);
-        var headLamp = MakeMaterial(settings.Headlights ? Color.FromRgb(118, 239, 255) : Color.FromRgb(33, 48, 62), settings.Headlights);
-        var tailLamp = MakeMaterial(Color.FromRgb(255, 45, 114), true);
-
-        AddBox(carModel, 0, 0.57, 0, 1.86, 0.48, 4.15, paint);
-        AddBox(carModel, 0, 0.82, 1.03, 1.72, 0.21, 1.63, paint);
-        AddBox(carModel, 0, 0.81, -1.5, 1.7, 0.2, 0.85, paint);
-        AddCabin(carModel, paint, glass);
-        AddBox(carModel, 0, 0.34, 2.12, 1.68, 0.14, 0.17, dark);
-        AddBox(carModel, 0, 0.34, -2.12, 1.72, 0.14, 0.18, dark);
-        AddBox(carModel, 0, 0.95, -2.13, 1.25, 0.12, 0.15, paint);
-        AddBox(carModel, -0.63, 0.7, 2.12, 0.34, 0.18, 0.08, headLamp);
-        AddBox(carModel, 0.63, 0.7, 2.12, 0.34, 0.18, 0.08, headLamp);
-        AddBox(carModel, -0.63, 0.68, -2.11, 0.38, 0.2, 0.08, tailLamp);
-        AddBox(carModel, 0.63, 0.68, -2.11, 0.38, 0.2, 0.08, tailLamp);
-
-        foreach (var x in new[] { -0.98, 0.98 })
-        foreach (var z in new[] { -1.35, 1.3 })
-        {
-            var wheel = new GeometryModel3D(CreateCylinderX(0.47, 0.3, 16), tire) { BackMaterial = tire };
-            var spin = new AxisAngleRotation3D(new Vector3D(1, 0, 0), 0);
-            var steer = new AxisAngleRotation3D(new Vector3D(0, 1, 0), 0);
-            var wheelTransform = new Transform3DGroup();
-            wheelTransform.Children.Add(new RotateTransform3D(spin));
-            if (z > 0) wheelTransform.Children.Add(new RotateTransform3D(steer));
-            wheelTransform.Children.Add(new TranslateTransform3D(x, 0.46, z));
-            wheel.Transform = wheelTransform;
-            carModel.Children.Add(wheel);
-            wheelRotations.Add(spin);
-            if (z > 0) wheelSteering.Add(steer);
-
-            var centerHub = new GeometryModel3D(CreateCylinderX(0.19, 0.315, 12), hub) { BackMaterial = hub };
-            centerHub.Transform = new TranslateTransform3D(x, 0.46, z);
-            carModel.Children.Add(centerHub);
+            wheel.Spin.Angle = 0;
+            wheel.Steering.Angle = 0;
         }
-        return carModel;
+        return imported.Model;
     }
 
     private static void AddCabin(Model3DGroup group, Material paint, Material glass)

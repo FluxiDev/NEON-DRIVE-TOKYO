@@ -55,13 +55,12 @@ internal sealed class MainWindow : Window
     private CheckBox rainBox = null!;
     private CheckBox headlightsBox = null!;
 
-    private static readonly string[] CarNames = { "KITSUNE RZ / AWD", "KAIYO S / RWD", "AKARI GT / RWD", "YORU N / AWD" };
-    private static readonly int[] Power = { 386, 332, 421, 405 };
+    private static readonly CarDefinition[] Cars = GameCars.All;
 
     public MainWindow()
     {
         settings = GameSettings.Load();
-        selectedCar = Math.Clamp(settings.SelectedCar, 0, CarNames.Length - 1);
+        selectedCar = Math.Clamp(settings.SelectedCar, 0, Cars.Length - 1);
         credits = Math.Max(0, settings.Credits);
         tuneLevel = Math.Clamp(settings.TuneLevel, 0, 5);
         Title = "NEON DRIVE: TOKYO 3D";
@@ -204,7 +203,7 @@ internal sealed class MainWindow : Window
         var handbrake = held.Contains(System.Windows.Input.Key.Space);
         var boost = held.Contains(System.Windows.Input.Key.LeftShift) || held.Contains(System.Windows.Input.Key.RightShift);
 
-        var acceleration = Power[selectedCar] / 84.0 + tuneLevel * 0.55;
+        var acceleration = Cars[selectedCar].Horsepower / 84.0 + tuneLevel * 0.55;
         if (forward) speed += acceleration * dt;
         if (reverse) speed -= (speed > 0 ? 13 : 7) * dt;
         if (!forward && !reverse)
@@ -294,14 +293,14 @@ internal sealed class MainWindow : Window
     {
         pageContent.Children.Add(Label("TOKYO BAY  /  NIGHT RUN", 11, Color.FromRgb(48, 233, 255), true));
         pageContent.Children.Add(Label("THE CITY IS\nYOURS TO DRIVE.", 34, Color.FromRgb(246, 249, 255), true));
-        pageContent.Children.Add(Label("A 3D street-driving prototype with an original neon-lit city, four fictional performance cars and a garage to tune your ride.", 14, Color.FromRgb(164, 183, 209)));
+        pageContent.Children.Add(Label("Cruise Tokyo in four detailed, fully drivable sports car variants. Pick a paint spec, tune your power, and take the same shared chassis out onto the street.", 14, Color.FromRgb(164, 183, 209)));
         pageContent.Children.Add(Spacer(20));
         pageContent.Children.Add(MakeButton("START FREE DRIVE", () => SetPage(Page.Driving), true));
         pageContent.Children.Add(MakeButton("GARAGE  /  CAR SELECT", () => SetPage(Page.Garage), false));
         pageContent.Children.Add(MakeButton("SETTINGS  /  GRAPHICS", () => OpenSettings(Page.Menu), false));
         pageContent.Children.Add(MakeButton("QUIT GAME", Close, false));
         pageContent.Children.Add(Spacer(12));
-        pageContent.Children.Add(Label($"CURRENT RIDE   {CarNames[selectedCar]}", 11, Color.FromRgb(255, 91, 177), true));
+        pageContent.Children.Add(Label($"CURRENT RIDE   {Cars[selectedCar].Name}", 11, Color.FromRgb(255, 91, 177), true));
         pageContent.Children.Add(Label("FIRST PLAYABLE  •  v0.2.0  •  OFFLINE", 10, Color.FromRgb(112, 132, 160)));
     }
 
@@ -320,10 +319,10 @@ internal sealed class MainWindow : Window
     {
         pageContent.Children.Add(Label("NEON GARAGE", 12, Color.FromRgb(48, 233, 255), true));
         pageContent.Children.Add(Label("MAKE IT YOURS", 31, Color.FromRgb(245, 248, 255), true));
-        pageContent.Children.Add(Label("Choose a fictional JDM-inspired build. Tune levels improve acceleration and top speed.", 13, Color.FromRgb(164, 183, 209)));
+        pageContent.Children.Add(Label("Choose one of the four detailed shared-chassis variants. Their handling is consistent; power tunes improve acceleration and top speed.", 13, Color.FromRgb(164, 183, 209)));
         pageContent.Children.Add(Spacer(13));
-        pageContent.Children.Add(Label(CarNames[selectedCar], 21, Color.FromRgb(255, 91, 177), true));
-        pageContent.Children.Add(Label($"{Power[selectedCar] + tuneLevel * 35} HP  /  {(selectedCar % 2 == 0 ? "AWD" : "RWD")}  /  TUNE {tuneLevel}/5", 13, Color.FromRgb(227, 237, 250)));
+        pageContent.Children.Add(Label(Cars[selectedCar].Name, 21, Color.FromRgb(255, 91, 177), true));
+        pageContent.Children.Add(Label($"{Cars[selectedCar].Horsepower + tuneLevel * 35} HP  /  SHARED CHASSIS  /  TUNE {tuneLevel}/5", 13, Color.FromRgb(227, 237, 250)));
         pageContent.Children.Add(Spacer(8));
         var row = new StackPanel { Orientation = Orientation.Horizontal };
         row.Children.Add(MakeButton("◀  PREVIOUS", () => CycleCar(-1), false, 174));
@@ -522,7 +521,7 @@ internal sealed class MainWindow : Window
 
     private void CycleCar(int amount)
     {
-        selectedCar = (selectedCar + amount + CarNames.Length) % CarNames.Length;
+        selectedCar = (selectedCar + amount + Cars.Length) % Cars.Length;
         settings.SelectedCar = selectedCar;
         scene.Rebuild(settings, selectedCar);
         settings.Save();

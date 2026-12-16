@@ -1,21 +1,24 @@
 # NEON DRIVE: TOKYO
 
-**First playable 3D prototype · Windows x64 · v0.2.1**
+**First playable 3D prototype · Windows x64 · v0.3.0**
 
-NEON DRIVE: TOKYO is a native Windows desktop driving prototype built with .NET 8 and WPF 3D. It draws its city and cars from original procedural 3D geometry; no third-party vehicle models or marks are used.
+NEON DRIVE: TOKYO is a native Windows desktop driving prototype built with .NET 8 and WPF 3D. Its four original anime-inspired sports car variants use shared, detailed GLB vehicle models, textured materials and animated wheels. The city remains a procedural Tokyo-inspired driving district.
 
 ## Download and play
 
 1. Open the [latest GitHub Release](https://github.com/FluxiDev/NEON-DRIVE-TOKYO/releases/latest).
-2. Download `NEON-DRIVE-TOKYO-win-x64.zip` and extract it.
+2. Download `NEON-DRIVE-TOKYO-win-x64.zip` and extract it, or download `NeonDriveTokyo.exe` directly.
 3. Run `NeonDriveTokyo.exe`.
 
-The release ZIP is self-contained and includes the .NET runtime. It is for Windows x64.
+Both release downloads are self-contained and include the .NET runtime and the embedded car models. They are for Windows x64.
 
 ## Playable features
 
 - A perspective 3D Tokyo-inspired avenue with a bright daylight sky, warm directional sun, reflective windows, city buildings, lane markings, street lights, distant skyline and moving traffic.
-- Four original fictional JDM-inspired cars, garage selection and five power-tune levels.
+- Four detailed, original car variants: Red Meteor, Yellow Lightning, Stealth Shadow and White Blizzard. All share one chassis and handling profile, with their own paint, carbon-fiber details and brake colors.
+- GLB bodywork and interior geometry with imported PBR base-color textures; approximated metallic, roughness and emissive response in WPF 3D.
+- Animated wheel rotation, steering angle and brake assemblies in the driven vehicle model.
+- Garage selection for all four cars and five power-tune levels that change acceleration and top speed.
 - Keyboard driving, handbrake drifting, nitro, chase and bonnet cameras, working headlights and a speed / gear / RPM display.
 - Clear or rainy weather; wet-road grip changes while rain streaks are visible.
 - Daytime lighting is the new default; sunset and night remain selectable in settings.
@@ -55,7 +58,7 @@ The GitHub Actions workflow builds the Windows ZIP for `v*` tags and attaches it
 
 ## Current scope
 
-This is an early 3D driving slice, not the planned AAA open-world game. The city is one compact procedural district and the cars are geometric prototypes. It does not yet include Unreal Engine, Nanite/Lumen, high-detail licensed cars, pedestrians, anime characters, story missions, audio, multiplayer, Linux support or a streamed Japan-sized map. Those features are not represented as working in this build.
+This is an early 3D driving slice, not the planned AAA open-world game. The city is one compact procedural district. It does not yet include Unreal Engine, Nanite/Lumen, high-detail licensed vehicles, pedestrians, anime characters, story missions, audio, multiplayer, Linux support or a streamed Japan-sized map. Those features are not represented as working in this build.
 
 The daylight look uses WPF 3D directional lighting, specular materials and a procedural sky/sun. It does not use a custom PBR or HLSL shader pipeline.
 
@@ -65,7 +68,10 @@ The daylight look uses WPF 3D directional lighting, specular materials and a pro
 NEON-DRIVE-TOKYO.csproj   Windows WPF 3D application
 Program.cs                Application entry point
 MainWindow.cs             Menus, driving, settings and HUD
-Scene3D.cs                Procedural 3D city, traffic and car geometry
+Scene3D.cs                Procedural 3D city, traffic and imported drivable cars
+Assets/Cars/*.glb         Four embedded car variants used in-game
+GltfCarAsset.cs           Runtime GLB mesh, material, texture and wheel loader
+GameCars.cs               Shared car catalog for garage and driving setup
 GameSettings.cs           Saved settings and graphics presets
 docs/                     Development status and release instructions
 .github/workflows/        Windows build and release automation
