@@ -14,7 +14,7 @@ The ZIP includes the runtime and launches `NeonDriveTokyo.exe` on Windows x64.
 
 ## GitHub Actions release
 
-Push a version tag such as `v0.2.0`. The `windows-build.yml` workflow builds the app, stores the ZIP as a workflow artifact, and attaches it to the corresponding GitHub Release. Publish only after a Windows build completes successfully.
+Push a version tag such as `v0.2.1`. The `windows-build.yml` workflow builds the app, stores the ZIP as a workflow artifact, and attaches it to the corresponding GitHub Release. Publish only after a Windows build completes successfully.
 
 ## Website connection
 

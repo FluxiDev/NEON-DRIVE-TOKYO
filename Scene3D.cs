@@ -50,12 +50,13 @@ internal sealed class Scene3D
         wheelRotations.Clear();
         wheelSteering.Clear();
         city.Children.Add(new AmbientLight(settings.TimeOfDay == "Day"
-            ? Color.FromRgb(115, 125, 145)
+            ? Color.FromRgb(154, 171, 187)
             : settings.TimeOfDay == "Sunset" ? Color.FromRgb(64, 46, 75) : Color.FromRgb(30, 39, 61)));
         city.Children.Add(new DirectionalLight(settings.TimeOfDay == "Day"
-            ? Color.FromRgb(235, 239, 255)
+            ? Color.FromRgb(255, 249, 235)
             : settings.TimeOfDay == "Sunset" ? Color.FromRgb(255, 166, 112) : Color.FromRgb(118, 144, 210),
-            new Vector3D(-0.3, -1, 0.45)));
+            new Vector3D(-0.48, -1, 0.28)));
+        if (settings.TimeOfDay == "Day") AddDaySun();
 
         BuildStreet();
         BuildBuildings();
@@ -106,14 +107,16 @@ internal sealed class Scene3D
 
     private void BuildStreet()
     {
-        var asphalt = MakeMaterial(Color.FromRgb(28, 35, 48), false, 0.42);
-        var wet = MakeMaterial(Color.FromRgb(39, 50, 67), false, settings.Rain ? 0.95 : 0.28);
+        var day = settings.TimeOfDay == "Day";
+        var asphalt = MakeMaterial(day ? Color.FromRgb(62, 70, 76) : Color.FromRgb(28, 35, 48), false, day ? 0.24 : 0.42);
+        var wet = MakeMaterial(day ? Color.FromRgb(66, 79, 91) : Color.FromRgb(39, 50, 67), false, settings.Rain ? 0.98 : 0.28);
         AddBox(city, 0, -0.5, 0, 17, 1, 1900, settings.Rain ? wet : asphalt);
-        AddBox(city, -9.5, -0.18, 0, 2, 0.35, 1900, MakeMaterial(Color.FromRgb(91, 98, 111), false, 0.2));
-        AddBox(city, 9.5, -0.18, 0, 2, 0.35, 1900, MakeMaterial(Color.FromRgb(91, 98, 111), false, 0.2));
-        AddBox(city, 0, -1.3, 0, 240, 1.2, 1900, MakeMaterial(settings.TimeOfDay == "Day" ? Color.FromRgb(75, 93, 92) : Color.FromRgb(17, 29, 42)));
+        var pavement = MakeMaterial(day ? Color.FromRgb(170, 174, 169) : Color.FromRgb(91, 98, 111), false, day ? 0.28 : 0.2);
+        AddBox(city, -9.5, -0.18, 0, 2, 0.35, 1900, pavement);
+        AddBox(city, 9.5, -0.18, 0, 2, 0.35, 1900, pavement);
+        AddBox(city, 0, -1.3, 0, 240, 1.2, 1900, MakeMaterial(day ? Color.FromRgb(108, 139, 128) : Color.FromRgb(17, 29, 42)));
 
-        var lane = MakeMaterial(Color.FromRgb(181, 190, 195), true);
+        var lane = MakeMaterial(day ? Color.FromRgb(236, 229, 203) : Color.FromRgb(181, 190, 195), !day);
         for (var z = -920; z <= 920; z += 22)
         {
             AddBox(city, 0, 0.012, z, 0.12, 0.025, 8.5, lane);
@@ -121,7 +124,7 @@ internal sealed class Scene3D
             AddBox(city, 4.25, 0.012, z, 0.08, 0.025, 6, lane);
         }
 
-        var crosswalk = MakeMaterial(Color.FromRgb(214, 218, 223), true);
+        var crosswalk = MakeMaterial(day ? Color.FromRgb(237, 237, 229) : Color.FromRgb(214, 218, 223), !day);
         for (var z = -800; z <= 800; z += 160)
         {
             AddBox(city, 0, 0.022, z, 17, 0.02, 0.35, asphalt);
@@ -148,8 +151,17 @@ internal sealed class Scene3D
                 var depth = 14 + random.Next(0, 10);
                 var height = 14 + random.Next(4, 52);
                 var x = side * (13.5 + width / 2.0 + random.Next(0, 8));
-                var color = Color.FromRgb((byte)random.Next(24, 55), (byte)random.Next(30, 68), (byte)random.Next(48, 88));
-                var buildingMaterial = MakeMaterial(color, false, 0.3);
+                var day = settings.TimeOfDay == "Day";
+                var daylightWalls = new[]
+                {
+                    Color.FromRgb(190, 196, 194), Color.FromRgb(205, 196, 179),
+                    Color.FromRgb(157, 177, 187), Color.FromRgb(181, 187, 174),
+                    Color.FromRgb(212, 207, 194), Color.FromRgb(145, 164, 170)
+                };
+                var color = day
+                    ? daylightWalls[random.Next(daylightWalls.Length)]
+                    : Color.FromRgb((byte)random.Next(24, 55), (byte)random.Next(30, 68), (byte)random.Next(48, 88));
+                var buildingMaterial = MakeMaterial(color, false, day ? 0.42 : 0.3);
                 AddBox(city, x, height / 2.0, z, width, height, depth, buildingMaterial);
 
                 var faceX = x - side * (width / 2.0 + 0.08);
@@ -159,24 +171,26 @@ internal sealed class Scene3D
                 for (var wz = 0; wz < windowCols; wz++)
                 {
                     if (random.Next(100) < 33) continue;
-                    var glow = random.Next(4) == 0 ? neonColors[random.Next(neonColors.Length)] : Color.FromRgb(255, 183, 105);
-                    var window = MakeMaterial(glow, true);
+                    var glow = day
+                        ? Color.FromRgb(107, 163, 194)
+                        : random.Next(4) == 0 ? neonColors[random.Next(neonColors.Length)] : Color.FromRgb(255, 183, 105);
+                    var window = MakeMaterial(glow, !day && random.Next(4) != 0, day ? 0.92 : 0);
                     var zWindow = z - depth * 0.38 + wz * (depth * 0.76 / Math.Max(1, windowCols - 1));
                     var yWindow = 2.5 + wy * 4.1;
                     AddBox(city, faceX, yWindow, zWindow, 0.09, 1.35, 1.8, window);
                 }
 
                 var signColor = neonColors[(row + (side > 0 ? 1 : 0)) % neonColors.Length];
-                AddBox(city, faceX, Math.Min(height - 3, 7 + row % 3 * 2), z + 2.2, 0.22, 1.5, Math.Min(8, depth * 0.58), MakeMaterial(signColor, true));
+                AddBox(city, faceX, Math.Min(height - 3, 7 + row % 3 * 2), z + 2.2, 0.22, 1.5, Math.Min(8, depth * 0.58), MakeMaterial(day ? Color.FromRgb(61, 93, 116) : signColor, !day));
                 if (settings.DetailLevel >= 2)
                 {
-                    AddBox(city, x, height + 0.3, z, width * 0.42, 0.6, depth * 0.35, MakeMaterial(signColor, true));
-                    AddBox(city, faceX, height - 2, z - 3, 0.14, 0.11, depth * 0.65, MakeMaterial(Color.FromRgb(41, 218, 255), true));
+                    AddBox(city, x, height + 0.3, z, width * 0.42, 0.6, depth * 0.35, MakeMaterial(day ? Color.FromRgb(129, 158, 165) : signColor, !day));
+                    AddBox(city, faceX, height - 2, z - 3, 0.14, 0.11, depth * 0.65, MakeMaterial(day ? Color.FromRgb(124, 169, 180) : Color.FromRgb(41, 218, 255), !day));
                 }
             }
         }
 
-        var mountain = MakeMaterial(settings.TimeOfDay == "Day" ? Color.FromRgb(72, 100, 103) : Color.FromRgb(18, 37, 61));
+        var mountain = MakeMaterial(settings.TimeOfDay == "Day" ? Color.FromRgb(110, 150, 145) : Color.FromRgb(18, 37, 61));
         for (var i = 0; i < 10; i++)
         {
             var z = -720 + i * 165;
@@ -187,9 +201,10 @@ internal sealed class Scene3D
 
     private void BuildStreetFurniture()
     {
-        var pole = MakeMaterial(Color.FromRgb(73, 82, 98), false, 0.45);
-        var lamp = MakeMaterial(Color.FromRgb(80, 225, 255), true);
-        var sign = MakeMaterial(Color.FromRgb(255, 51, 160), true);
+        var day = settings.TimeOfDay == "Day";
+        var pole = MakeMaterial(day ? Color.FromRgb(103, 116, 121) : Color.FromRgb(73, 82, 98), false, 0.45);
+        var lamp = MakeMaterial(day ? Color.FromRgb(226, 220, 199) : Color.FromRgb(80, 225, 255), !day, day ? 0.5 : 0);
+        var sign = MakeMaterial(day ? Color.FromRgb(165, 92, 130) : Color.FromRgb(255, 51, 160), !day);
         for (var z = -760; z <= 760; z += 70)
         for (var side = -1; side <= 1; side += 2)
         {
@@ -202,6 +217,22 @@ internal sealed class Scene3D
                 AddBox(city, side * 12.0, 5.55, z + 7, 0.32, 0.28, 0.32, sign);
             }
         }
+    }
+
+    private void AddDaySun()
+    {
+        var sun = MakeSphere(24, 14, 22);
+        var material = new EmissiveMaterial(new SolidColorBrush(Color.FromRgb(255, 244, 211)));
+        material.Freeze();
+        var disc = new GeometryModel3D(sun, material) { BackMaterial = material };
+        disc.Transform = new TranslateTransform3D(-142, 175, 650);
+        city.Children.Add(disc);
+        var halo = MakeSphere(33, 12, 18);
+        var haloMaterial = new EmissiveMaterial(new SolidColorBrush(Color.FromArgb(70, 255, 225, 168)));
+        haloMaterial.Freeze();
+        var glow = new GeometryModel3D(halo, haloMaterial) { BackMaterial = haloMaterial };
+        glow.Transform = new TranslateTransform3D(-142, 175, 650);
+        city.Children.Add(glow);
     }
 
     private void BuildTraffic()
@@ -381,6 +412,34 @@ internal sealed class Scene3D
         AddFace(mesh, p[5], p[1], p[2], p[6], new Vector3D(1, 0, 0));
         AddFace(mesh, p[3], p[7], p[6], p[2], new Vector3D(0, 1, 0));
         AddFace(mesh, p[0], p[1], p[5], p[4], new Vector3D(0, -1, 0));
+        return mesh;
+    }
+
+    private static MeshGeometry3D MakeSphere(double radius, int rings, int segments)
+    {
+        var mesh = new MeshGeometry3D();
+        for (var ring = 0; ring <= rings; ring++)
+        {
+            var latitude = Math.PI * ring / rings;
+            var y = Math.Cos(latitude);
+            var ringRadius = Math.Sin(latitude);
+            for (var segment = 0; segment <= segments; segment++)
+            {
+                var longitude = 2 * Math.PI * segment / segments;
+                var normal = new Vector3D(ringRadius * Math.Cos(longitude), y, ringRadius * Math.Sin(longitude));
+                mesh.Positions.Add(new Point3D(normal.X * radius, normal.Y * radius, normal.Z * radius));
+                mesh.Normals.Add(normal);
+            }
+        }
+        for (var ring = 0; ring < rings; ring++)
+        for (var segment = 0; segment < segments; segment++)
+        {
+            var a = ring * (segments + 1) + segment;
+            var b = a + segments + 1;
+            mesh.TriangleIndices.Add(a); mesh.TriangleIndices.Add(b); mesh.TriangleIndices.Add(a + 1);
+            mesh.TriangleIndices.Add(a + 1); mesh.TriangleIndices.Add(b); mesh.TriangleIndices.Add(b + 1);
+        }
+        mesh.Freeze();
         return mesh;
     }
 

@@ -13,7 +13,8 @@ internal sealed class GameSettings
     public string Graphics { get; set; } = "High";
     public string Resolution { get; set; } = "1600 × 900";
     public string FrameLimit { get; set; } = "60 FPS";
-    public string TimeOfDay { get; set; } = "Night";
+    public string TimeOfDay { get; set; } = "Day";
+    public int SettingsVersion { get; set; } = 1;
     public string Camera { get; set; } = "Chase";
     public int CustomDetail { get; set; } = 2;
     public int Credits { get; set; } = 2500;
@@ -28,7 +29,17 @@ internal sealed class GameSettings
         try
         {
             var json = File.ReadAllText(SettingsPath);
-            return JsonSerializer.Deserialize<GameSettings>(json) ?? new GameSettings();
+            var settings = JsonSerializer.Deserialize<GameSettings>(json) ?? new GameSettings();
+            using var document = JsonDocument.Parse(json);
+            var savedVersion = document.RootElement.TryGetProperty(nameof(SettingsVersion), out var version)
+                ? version.GetInt32()
+                : 0;
+            if (savedVersion < 1)
+            {
+                settings.TimeOfDay = "Day";
+                settings.SettingsVersion = 1;
+            }
+            return settings;
         }
         catch
         {

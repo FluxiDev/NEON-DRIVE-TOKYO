@@ -116,7 +116,7 @@ internal sealed class MainWindow : Window
         var right = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
         right.Children.Add(Label("FREE DRIVE", 12, Color.FromRgb(141, 160, 187), true));
         right.Children.Add(Label("     ", 12, Colors.White));
-        right.Children.Add(weatherText = Label("NIGHT  /  CLEAR", 12, Color.FromRgb(255, 91, 177), true));
+        right.Children.Add(weatherText = Label($"{settings.TimeOfDay.ToUpperInvariant()}  /  {(settings.Rain ? "RAIN" : "CLEAR")}", 12, settings.TimeOfDay == "Day" ? Color.FromRgb(255, 218, 137) : Color.FromRgb(255, 91, 177), true));
         top.Children.Add(right);
         topBar.Child = top;
         root.Children.Add(topBar);
@@ -417,7 +417,7 @@ internal sealed class MainWindow : Window
         settings.CustomDetail = (int)Math.Round(customDetailSlider.Value);
         settings.Resolution = resolutionBox.SelectedItem?.ToString() ?? "1600 × 900";
         settings.FrameLimit = frameRateBox.SelectedItem?.ToString() ?? "60 FPS";
-        settings.TimeOfDay = timeBox.SelectedItem?.ToString() ?? "Night";
+        settings.TimeOfDay = timeBox.SelectedItem?.ToString() ?? "Day";
         settings.Camera = cameraBox.SelectedItem?.ToString() ?? "Chase";
         settings.Fullscreen = fullscreenBox.IsChecked == true;
         settings.Rain = rainBox.IsChecked == true;
@@ -428,6 +428,8 @@ internal sealed class MainWindow : Window
         root.Background = SkyBrush(settings.TimeOfDay);
         scene.Rebuild(settings, selectedCar);
         BuildRain();
+        weatherText.Text = $"{settings.TimeOfDay.ToUpperInvariant()}  /  {(settings.Rain ? "RAIN" : "CLEAR")}";
+        weatherText.Foreground = new SolidColorBrush(settings.TimeOfDay == "Day" ? Color.FromRgb(255, 218, 137) : Color.FromRgb(255, 91, 177));
         settings.Save();
         SetPage(Page.Settings);
     }
@@ -556,8 +558,18 @@ internal sealed class MainWindow : Window
 
     private static LinearGradientBrush SkyBrush(string time)
     {
-        var upper = time == "Day" ? Color.FromRgb(52, 126, 177) : time == "Sunset" ? Color.FromRgb(123, 51, 82) : Color.FromRgb(8, 13, 31);
-        var lower = time == "Day" ? Color.FromRgb(178, 179, 167) : time == "Sunset" ? Color.FromRgb(255, 132, 85) : Color.FromRgb(29, 17, 47);
+        if (time == "Day")
+        {
+            var daylight = new LinearGradientBrush { StartPoint = new Point(0.5, 0), EndPoint = new Point(0.5, 1) };
+            daylight.GradientStops.Add(new GradientStop(Color.FromRgb(38, 111, 190), 0));
+            daylight.GradientStops.Add(new GradientStop(Color.FromRgb(91, 166, 220), 0.34));
+            daylight.GradientStops.Add(new GradientStop(Color.FromRgb(177, 214, 231), 0.68));
+            daylight.GradientStops.Add(new GradientStop(Color.FromRgb(241, 229, 204), 1));
+            daylight.Freeze();
+            return daylight;
+        }
+        var upper = time == "Sunset" ? Color.FromRgb(123, 51, 82) : Color.FromRgb(8, 13, 31);
+        var lower = time == "Sunset" ? Color.FromRgb(255, 132, 85) : Color.FromRgb(29, 17, 47);
         return new LinearGradientBrush(upper, lower, 90);
     }
 
