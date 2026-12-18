@@ -77,6 +77,16 @@ docs/                     Development status and release instructions
 .github/workflows/        Windows build and release automation
 ~~~
 
+## Optional 3D vehicle asset collection
+
+The repository also includes an editable Blender project and four original JDM-style coupe variants. The collection contains GLB and FBX exports, four-view renders, presentation sheets, generated carbon PBR maps and regeneration instructions.
+
+- [Open the vehicle collection and README](assets/ANIME-JDM-COLLECTION/README.md)
+- [View the Red Meteor four-view presentation](assets/ANIME-JDM-COLLECTION/sheets/RED_METEOR__FOUR_VIEW.png)
+- [Browse all collection files](assets/ANIME-JDM-COLLECTION/)
+
+These are procedural concept assets for further development, not finished driving-game rigs or production CAD.
+
 ## License
 
 Source code is MIT licensed. Vehicle names, geometry, interface and procedural graphics are original fictional content.

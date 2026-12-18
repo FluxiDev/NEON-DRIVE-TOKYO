@@ -1,0 +1,187 @@
+{
+  "blender_version": "5.2.3 LTS",
+  "units": "meters",
+  "shared_architecture": {
+    "wheelbase": 2.54,
+    "track_width": 1.5,
+    "wheelbase_m": 2.54,
+    "track_width_m": 1.5,
+    "wheel_radius_m": 0.37
+  },
+  "variants": {
+    "RED_METEOR": {
+      "objects": 323,
+      "mesh_objects": 265,
+      "vertices": 47808,
+      "polygons": 44952,
+      "dimensions_m": [
+        4.7888,
+        2.27,
+        1.573
+      ],
+      "materials": [
+        "RED_METEOR__ACCENT",
+        "RED_METEOR__BODY",
+        "RED_METEOR__CALIPER",
+        "RED_METEOR__CARBON_GLOSS",
+        "RED_METEOR__CARBON_MATTE",
+        "RED_METEOR__DARK",
+        "RED_METEOR__FABRIC",
+        "RED_METEOR__GLASS",
+        "RED_METEOR__HARNESS",
+        "RED_METEOR__HEADLAMP",
+        "RED_METEOR__LEATHER",
+        "RED_METEOR__LED",
+        "RED_METEOR__METAL",
+        "RED_METEOR__ROTOR",
+        "RED_METEOR__RUBBER_TEXT",
+        "RED_METEOR__SCREEN",
+        "RED_METEOR__STITCH",
+        "RED_METEOR__TAILLAMP",
+        "RED_METEOR__TIRE",
+        "RED_METEOR__TIRE_GROOVE",
+        "RED_METEOR__TRIM",
+        "RED_METEOR__WHEEL"
+      ]
+    },
+    "YELLOW_LIGHTNING": {
+      "objects": 323,
+      "mesh_objects": 265,
+      "vertices": 47808,
+      "polygons": 44952,
+      "dimensions_m": [
+        4.7888,
+        2.27,
+        1.573
+      ],
+      "materials": [
+        "YELLOW_LIGHTNING__ACCENT",
+        "YELLOW_LIGHTNING__BODY",
+        "YELLOW_LIGHTNING__CALIPER",
+        "YELLOW_LIGHTNING__CARBON_GLOSS",
+        "YELLOW_LIGHTNING__CARBON_MATTE",
+        "YELLOW_LIGHTNING__DARK",
+        "YELLOW_LIGHTNING__FABRIC",
+        "YELLOW_LIGHTNING__GLASS",
+        "YELLOW_LIGHTNING__HARNESS",
+        "YELLOW_LIGHTNING__HEADLAMP",
+        "YELLOW_LIGHTNING__LEATHER",
+        "YELLOW_LIGHTNING__LED",
+        "YELLOW_LIGHTNING__METAL",
+        "YELLOW_LIGHTNING__ROTOR",
+        "YELLOW_LIGHTNING__RUBBER_TEXT",
+        "YELLOW_LIGHTNING__SCREEN",
+        "YELLOW_LIGHTNING__STITCH",
+        "YELLOW_LIGHTNING__TAILLAMP",
+        "YELLOW_LIGHTNING__TIRE",
+        "YELLOW_LIGHTNING__TIRE_GROOVE",
+        "YELLOW_LIGHTNING__TRIM",
+        "YELLOW_LIGHTNING__WHEEL"
+      ]
+    },
+    "STEALTH_SHADOW": {
+      "objects": 323,
+      "mesh_objects": 265,
+      "vertices": 47808,
+      "polygons": 44952,
+      "dimensions_m": [
+        4.7888,
+        2.27,
+        1.573
+      ],
+      "materials": [
+        "STEALTH_SHADOW__ACCENT",
+        "STEALTH_SHADOW__BODY",
+        "STEALTH_SHADOW__CALIPER",
+        "STEALTH_SHADOW__CARBON_GLOSS",
+        "STEALTH_SHADOW__CARBON_MATTE",
+        "STEALTH_SHADOW__DARK",
+        "STEALTH_SHADOW__FABRIC",
+        "STEALTH_SHADOW__GLASS",
+        "STEALTH_SHADOW__HARNESS",
+        "STEALTH_SHADOW__HEADLAMP",
+        "STEALTH_SHADOW__LEATHER",
+        "STEALTH_SHADOW__LED",
+        "STEALTH_SHADOW__METAL",
+        "STEALTH_SHADOW__ROTOR",
+        "STEALTH_SHADOW__RUBBER_TEXT",
+        "STEALTH_SHADOW__SCREEN",
+        "STEALTH_SHADOW__STITCH",
+        "STEALTH_SHADOW__TAILLAMP",
+        "STEALTH_SHADOW__TIRE",
+        "STEALTH_SHADOW__TIRE_GROOVE",
+        "STEALTH_SHADOW__TRIM",
+        "STEALTH_SHADOW__WHEEL"
+      ]
+    },
+    "WHITE_BLIZZARD": {
+      "objects": 323,
+      "mesh_objects": 265,
+      "vertices": 47808,
+      "polygons": 44952,
+      "dimensions_m": [
+        4.7888,
+        2.27,
+        1.573
+      ],
+      "materials": [
+        "WHITE_BLIZZARD__ACCENT",
+        "WHITE_BLIZZARD__BODY",
+        "WHITE_BLIZZARD__CALIPER",
+        "WHITE_BLIZZARD__CARBON_GLOSS",
+        "WHITE_BLIZZARD__CARBON_MATTE",
+        "WHITE_BLIZZARD__DARK",
+        "WHITE_BLIZZARD__FABRIC",
+        "WHITE_BLIZZARD__GLASS",
+        "WHITE_BLIZZARD__HARNESS",
+        "WHITE_BLIZZARD__HEADLAMP",
+        "WHITE_BLIZZARD__LEATHER",
+        "WHITE_BLIZZARD__LED",
+        "WHITE_BLIZZARD__METAL",
+        "WHITE_BLIZZARD__ROTOR",
+        "WHITE_BLIZZARD__RUBBER_TEXT",
+        "WHITE_BLIZZARD__SCREEN",
+        "WHITE_BLIZZARD__STITCH",
+        "WHITE_BLIZZARD__TAILLAMP",
+        "WHITE_BLIZZARD__TIRE",
+        "WHITE_BLIZZARD__TIRE_GROOVE",
+        "WHITE_BLIZZARD__TRIM",
+        "WHITE_BLIZZARD__WHEEL"
+      ]
+    }
+  },
+  "exports": [
+    "exports\\RED_METEOR.glb",
+    "exports\\RED_METEOR.fbx",
+    "exports\\YELLOW_LIGHTNING.glb",
+    "exports\\YELLOW_LIGHTNING.fbx",
+    "exports\\STEALTH_SHADOW.glb",
+    "exports\\STEALTH_SHADOW.fbx",
+    "exports\\WHITE_BLIZZARD.glb",
+    "exports\\WHITE_BLIZZARD.fbx"
+  ],
+  "four_view_sheets": [
+    "sheets\\RED_METEOR__FOUR_VIEW.png",
+    "sheets\\YELLOW_LIGHTNING__FOUR_VIEW.png",
+    "sheets\\STEALTH_SHADOW__FOUR_VIEW.png",
+    "sheets\\WHITE_BLIZZARD__FOUR_VIEW.png"
+  ],
+  "view_renders": [
+    "renders\\RED_METEOR__HERO_FRONT_3Q.png",
+    "renders\\RED_METEOR__LEFT_SIDE_ORTHOGRAPHIC.png",
+    "renders\\RED_METEOR__DIRECT_FRONT_ORTHOGRAPHIC.png",
+    "renders\\RED_METEOR__DIRECT_REAR_ORTHOGRAPHIC.png",
+    "renders\\YELLOW_LIGHTNING__HERO_FRONT_3Q.png",
+    "renders\\YELLOW_LIGHTNING__LEFT_SIDE_ORTHOGRAPHIC.png",
+    "renders\\YELLOW_LIGHTNING__DIRECT_FRONT_ORTHOGRAPHIC.png",
+    "renders\\YELLOW_LIGHTNING__DIRECT_REAR_ORTHOGRAPHIC.png",
+    "renders\\STEALTH_SHADOW__HERO_FRONT_3Q.png",
+    "renders\\STEALTH_SHADOW__LEFT_SIDE_ORTHOGRAPHIC.png",
+    "renders\\STEALTH_SHADOW__DIRECT_FRONT_ORTHOGRAPHIC.png",
+    "renders\\STEALTH_SHADOW__DIRECT_REAR_ORTHOGRAPHIC.png",
+    "renders\\WHITE_BLIZZARD__HERO_FRONT_3Q.png",
+    "renders\\WHITE_BLIZZARD__LEFT_SIDE_ORTHOGRAPHIC.png",
+    "renders\\WHITE_BLIZZARD__DIRECT_FRONT_ORTHOGRAPHIC.png",
+    "renders\\WHITE_BLIZZARD__DIRECT_REAR_ORTHOGRAPHIC.png"
+  ]
+}
