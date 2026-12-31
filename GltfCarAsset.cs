@@ -120,7 +120,7 @@ internal static class GltfCarAsset
             var world = GetNodeTransform(node) * parent;
             if (node.TryGetProperty("mesh", out var meshIndexValue))
             {
-                var name = node.TryGetProperty("name", out var nameValue) ? nameValue.GetString() ?? string.Empty : string.Empty;
+                var name = NormalizeWheelName(node.TryGetProperty("name", out var nameValue) ? nameValue.GetString() ?? string.Empty : string.Empty);
                 var (wheelName, layer) = ClassifyWheelPart(name);
                 var mesh = meshDefinitions[meshIndexValue.GetInt32()];
                 foreach (var primitive in mesh.GetProperty("primitives").EnumerateArray())
@@ -342,18 +342,39 @@ internal static class GltfCarAsset
     private static Dictionary<string, Vector3> FindWheelCenters(JsonElement nodes)
     {
         var result = new Dictionary<string, Vector3>(StringComparer.Ordinal);
+        var children = new HashSet<int>();
         foreach (var node in nodes.EnumerateArray())
-        {
-            var name = node.TryGetProperty("name", out var value) ? value.GetString() ?? string.Empty : string.Empty;
-            if (!name.Contains("__10_SPOKE_HUB", StringComparison.Ordinal)) continue;
-            foreach (var wheel in WheelNames)
-            {
-                if (!name.StartsWith(wheel + "__", StringComparison.Ordinal)) continue;
-                var center = Vector3.Transform(Vector3.Zero, GetNodeTransform(node));
-                result[wheel] = center;
-            }
-        }
+            if (node.TryGetProperty("children", out var list))
+                foreach (var child in list.EnumerateArray()) children.Add(child.GetInt32());
+        for (var index = 0; index < nodes.GetArrayLength(); index++)
+            if (!children.Contains(index)) Visit(index, Matrix4x4.Identity);
         return result;
+
+        void Visit(int index, Matrix4x4 parent)
+        {
+            var node = nodes[index];
+            var world = GetNodeTransform(node) * parent;
+            var name = NormalizeWheelName(node.TryGetProperty("name", out var value) ? value.GetString() ?? string.Empty : string.Empty);
+            if (name.Contains("__10_SPOKE_HUB", StringComparison.Ordinal))
+            {
+                foreach (var wheel in WheelNames)
+                    if (name.StartsWith(wheel + "__", StringComparison.Ordinal))
+                        result[wheel] = Vector3.Transform(Vector3.Zero, world);
+            }
+            if (node.TryGetProperty("children", out var list))
+                foreach (var child in list.EnumerateArray()) Visit(child.GetInt32(), world);
+        }
+    }
+
+    private static string NormalizeWheelName(string name)
+    {
+        foreach (var wheel in WheelNames)
+        {
+            if (name.StartsWith(wheel + "__", StringComparison.Ordinal)) return name;
+            var index = name.IndexOf("__" + wheel + "__", StringComparison.Ordinal);
+            if (index >= 0) return name[(index + 2)..];
+        }
+        return name;
     }
 
     private static (string? WheelName, WheelLayer Layer) ClassifyWheelPart(string name)
