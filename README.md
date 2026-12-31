@@ -1,3 +1,11 @@
+# NEON DRIVE: TOKYO • AURELIA Coast 0.10.0
+
+This branch contains the playable Windows x64 graphics update. The current Godot project is under [AureliaDriveWindows](AureliaDriveWindows/README.md). Open [game/project.godot](AureliaDriveWindows/game/project.godot) in Godot 4.8 or download **NeonDriveTokyo-Coast-0.10.0.exe** from [Releases](https://github.com/FluxiDev/NEON-DRIVE-TOKYO/releases). Press G for the live garage, F9 for the pursuit sequence and Esc for settings.
+
+The earlier WPF project remains at the repository root for reference. Its original instructions follow.
+
+---
+
 # NEON DRIVE: TOKYO — Windows v0.5.0
 
 A native Windows x64 WPF 3D driving prototype. The self-contained
