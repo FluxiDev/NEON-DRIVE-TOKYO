@@ -1,6 +1,6 @@
 # NEON DRIVE: TOKYO
 
-**Playable 3D prototype · Windows x64 · v0.4.0**
+**Playable 3D prototype · Windows x64 · v0.4.1**
 
 NEON DRIVE: TOKYO is a native Windows desktop driving prototype built with .NET 8 and WPF 3D. Its four original anime-inspired sports car variants use shared, detailed GLB vehicle models, textured materials and animated wheels. The city remains a procedural Tokyo-inspired driving district.
 
@@ -31,8 +31,8 @@ Both release downloads are self-contained and include the .NET runtime and the e
 | --- | --- |
 | W / Up | Accelerate |
 | S / Down | Brake / reverse |
-| A / Left | Steer left |
-| D / Right | Steer right |
+| D / Left | Steer left |
+| A / Right | Steer right |
 | Space | Handbrake / drift |
 | Shift | Nitro |
 | C | Switch chase / bonnet camera |

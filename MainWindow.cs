@@ -198,8 +198,8 @@ internal sealed class MainWindow : Window
     {
         var forward = Held(System.Windows.Input.Key.W, System.Windows.Input.Key.Up);
         var reverse = Held(System.Windows.Input.Key.S, System.Windows.Input.Key.Down);
-        var steerLeft = Held(System.Windows.Input.Key.A, System.Windows.Input.Key.Left);
-        var steerRight = Held(System.Windows.Input.Key.D, System.Windows.Input.Key.Right);
+        var steerLeft = Held(System.Windows.Input.Key.D, System.Windows.Input.Key.Left);
+        var steerRight = Held(System.Windows.Input.Key.A, System.Windows.Input.Key.Right);
         var handbrake = held.Contains(System.Windows.Input.Key.Space);
         var boost = held.Contains(System.Windows.Input.Key.LeftShift) || held.Contains(System.Windows.Input.Key.RightShift);
 
@@ -261,8 +261,8 @@ internal sealed class MainWindow : Window
             statusText.Text = settings.Headlights ? "HEADLIGHTS  ON" : "HEADLIGHTS  OFF";
         }
         else if (e.Key == System.Windows.Input.Key.Enter && page == Page.Menu) SetPage(Page.Driving);
-        else if ((e.Key == System.Windows.Input.Key.Left || e.Key == System.Windows.Input.Key.A) && page == Page.Garage) CycleCar(-1);
-        else if ((e.Key == System.Windows.Input.Key.Right || e.Key == System.Windows.Input.Key.D) && page == Page.Garage) CycleCar(1);
+        else if ((e.Key == System.Windows.Input.Key.Left || e.Key == System.Windows.Input.Key.D) && page == Page.Garage) CycleCar(-1);
+        else if ((e.Key == System.Windows.Input.Key.Right || e.Key == System.Windows.Input.Key.A) && page == Page.Garage) CycleCar(1);
     }
 
     private void OnKeyUp(object sender, System.Windows.Input.KeyEventArgs e) => held.Remove(e.Key);
@@ -280,7 +280,7 @@ internal sealed class MainWindow : Window
             case Page.Menu: BuildMenuPage(); break;
             case Page.Driving:
                 pageCard.Visibility = Visibility.Collapsed;
-                statusText.Text = "W/S  SPEED    •    A/←  LEFT    •    D/→  RIGHT    •    SPACE  DRIFT    •    SHIFT  NITRO    •    C  CAMERA    •    F  LIGHTS";
+                statusText.Text = "W/S  SPEED    •    D/←  LEFT    •    A/→  RIGHT    •    SPACE  DRIFT    •    SHIFT  NITRO    •    C  CAMERA    •    F  LIGHTS";
                 return;
             case Page.Paused: BuildPausePage(); break;
             case Page.Garage: BuildGaragePage(); break;
