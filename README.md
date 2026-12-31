@@ -1,6 +1,6 @@
 # NEON DRIVE: TOKYO
 
-**First playable 3D prototype · Windows x64 · v0.3.0**
+**Playable 3D prototype · Windows x64 · v0.4.0**
 
 NEON DRIVE: TOKYO is a native Windows desktop driving prototype built with .NET 8 and WPF 3D. Its four original anime-inspired sports car variants use shared, detailed GLB vehicle models, textured materials and animated wheels. The city remains a procedural Tokyo-inspired driving district.
 
@@ -15,10 +15,10 @@ Both release downloads are self-contained and include the .NET runtime and the e
 ## Playable features
 
 - A perspective 3D Tokyo-inspired avenue with a bright daylight sky, warm directional sun, reflective windows, city buildings, lane markings, street lights, distant skyline and moving traffic.
-- Four detailed, original car variants: Red Meteor, Yellow Lightning, Stealth Shadow and White Blizzard. All share one chassis and handling profile, with their own paint, carbon-fiber details and brake colors.
+- Six drivable variants: Red Meteor, Yellow Lightning, Stealth Shadow, White Blizzard, Sakura Pulse and Aurora Shift. The special editions use two-tone paint and contrasting accents.
 - GLB bodywork and interior geometry with imported PBR base-color textures; approximated metallic, roughness and emissive response in WPF 3D.
 - Animated wheel rotation, steering angle and brake assemblies in the driven vehicle model.
-- Garage selection for all four cars and five power-tune levels that change acceleration and top speed.
+- Garage selection for all six cars and five power-tune levels that change acceleration and top speed.
 - Keyboard driving, handbrake drifting, nitro, chase and bonnet cameras, working headlights and a speed / gear / RPM display.
 - Clear or rainy weather; wet-road grip changes while rain streaks are visible.
 - Daytime lighting is the new default; sunset and night remain selectable in settings.
@@ -31,7 +31,8 @@ Both release downloads are self-contained and include the .NET runtime and the e
 | --- | --- |
 | W / Up | Accelerate |
 | S / Down | Brake / reverse |
-| A / D or Left / Right | Steer |
+| A / Left | Steer left |
+| D / Right | Steer right |
 | Space | Handbrake / drift |
 | Shift | Nitro |
 | C | Switch chase / bonnet camera |
@@ -80,4 +81,3 @@ docs/                     Development status and release instructions
 ## License
 
 Source code is MIT licensed. Vehicle names, geometry, interface and procedural graphics are original fictional content.
-

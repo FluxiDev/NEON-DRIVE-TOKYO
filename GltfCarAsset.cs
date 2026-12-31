@@ -48,7 +48,17 @@ internal static class GltfCarAsset
         var accessors = root.GetProperty("accessors");
         var meshDefinitions = root.GetProperty("meshes");
         var nodes = root.GetProperty("nodes");
-        var materialInfo = ReadMaterials(root, bufferViews, binary);
+        var materialInfo = ReadMaterials(root, bufferViews, binary, car.Finish);
+        var alternatePaintIndex = -1;
+        if (car.Finish != CarFinish.Factory)
+        {
+            alternatePaintIndex = materialInfo.Length;
+            var alternate = car.Finish == CarFinish.Sakura ? Color.FromRgb(64, 28, 55) : Color.FromRgb(21, 35, 62);
+            var factor = new Vector4(alternate.ScR, alternate.ScG, alternate.ScB, 1);
+            var paint = MakeMaterial(alternate, 0.62, 0.22, 1, null, factor, null);
+            Array.Resize(ref materialInfo, materialInfo.Length + 1);
+            materialInfo[alternatePaintIndex] = new MaterialInfo(paint, UvTransform.Identity);
+        }
         var materials = materialInfo.Select(x => x.Material).ToArray();
         var defaultMaterial = MakeMaterial(Color.FromRgb(175, 187, 200), 0.1, 0.7, 1, null, Vector4.One, null);
 
@@ -122,6 +132,12 @@ internal static class GltfCarAsset
                     if (positions.Length == 0) continue;
 
                     var materialIndex = GetInt(primitive, "material", -1);
+                    if (alternatePaintIndex >= 0 && materialIndex >= 0 && materialIndex < alternatePaintIndex &&
+                        (name.StartsWith("HOOD__REPLACEABLE_PANEL", StringComparison.Ordinal) ||
+                         name.StartsWith("ROOF__CROWN_PANEL", StringComparison.Ordinal)) &&
+                        root.GetProperty("materials")[materialIndex].GetProperty("name").GetString() is string materialName &&
+                        materialName.EndsWith("__BODY", StringComparison.Ordinal))
+                        materialIndex = alternatePaintIndex;
                     var uvTransform = materialIndex >= 0 && materialIndex < materialInfo.Length
                         ? materialInfo[materialIndex].UvTransform
                         : UvTransform.Identity;
@@ -175,7 +191,7 @@ internal static class GltfCarAsset
         }
     }
 
-    private static MaterialInfo[] ReadMaterials(JsonElement root, JsonElement bufferViews, ReadOnlyMemory<byte> binary)
+    private static MaterialInfo[] ReadMaterials(JsonElement root, JsonElement bufferViews, ReadOnlyMemory<byte> binary, CarFinish finish)
     {
         var images = new List<BitmapSource?>();
         if (root.TryGetProperty("images", out var imageArray))
@@ -227,6 +243,17 @@ internal static class GltfCarAsset
             var factor = ReadVector4(pbr, "baseColorFactor", new Vector4(1, 1, 1, 1));
             var metallic = GetFloat(pbr, "metallicFactor", 1);
             var roughness = GetFloat(pbr, "roughnessFactor", 1);
+            var name = definition.TryGetProperty("name", out var nameValue) ? nameValue.GetString() ?? string.Empty : string.Empty;
+            var specialColor = SpecialColor(finish, name);
+            if (specialColor is Color color)
+            {
+                factor = new Vector4(color.ScR, color.ScG, color.ScB, 1);
+                if (name.EndsWith("__BODY", StringComparison.Ordinal))
+                {
+                    metallic = 0.62f;
+                    roughness = 0.22f;
+                }
+            }
             var uvTransform = UvTransform.Identity;
             BitmapSource? bitmap = null;
 
@@ -265,6 +292,19 @@ internal static class GltfCarAsset
             result.Add(new MaterialInfo(material, uvTransform));
         }
         return result.ToArray();
+    }
+
+    private static Color? SpecialColor(CarFinish finish, string name)
+    {
+        if (finish == CarFinish.Factory) return null;
+        var sakura = finish == CarFinish.Sakura;
+        if (name.EndsWith("__BODY", StringComparison.Ordinal))
+            return sakura ? Color.FromRgb(217, 76, 133) : Color.FromRgb(8, 127, 147);
+        if (name.EndsWith("__ACCENT", StringComparison.Ordinal) || name.EndsWith("__STITCH", StringComparison.Ordinal))
+            return sakura ? Color.FromRgb(246, 199, 121) : Color.FromRgb(147, 114, 255);
+        if (name.EndsWith("__CALIPER", StringComparison.Ordinal))
+            return sakura ? Color.FromRgb(246, 199, 121) : Color.FromRgb(147, 114, 255);
+        return null;
     }
 
     private static Material MakeMaterial(Color baseColor, double metallic, double roughness, double alpha, BitmapSource? bitmap, Vector4 factor, Color? emissive)
@@ -468,4 +508,3 @@ internal static class GltfCarAsset
         }
     }
 }
-

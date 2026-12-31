@@ -280,7 +280,7 @@ internal sealed class MainWindow : Window
             case Page.Menu: BuildMenuPage(); break;
             case Page.Driving:
                 pageCard.Visibility = Visibility.Collapsed;
-                statusText.Text = "WASD / ARROWS  DRIVE    •    SPACE  DRIFT    •    SHIFT  NITRO    •    C  CAMERA    •    F  LIGHTS    •    ESC  PAUSE";
+                statusText.Text = "W/S  SPEED    •    A/←  LEFT    •    D/→  RIGHT    •    SPACE  DRIFT    •    SHIFT  NITRO    •    C  CAMERA    •    F  LIGHTS";
                 return;
             case Page.Paused: BuildPausePage(); break;
             case Page.Garage: BuildGaragePage(); break;
@@ -293,7 +293,7 @@ internal sealed class MainWindow : Window
     {
         pageContent.Children.Add(Label("TOKYO BAY  /  NIGHT RUN", 11, Color.FromRgb(48, 233, 255), true));
         pageContent.Children.Add(Label("THE CITY IS\nYOURS TO DRIVE.", 34, Color.FromRgb(246, 249, 255), true));
-        pageContent.Children.Add(Label("Cruise Tokyo in four detailed, fully drivable sports car variants. Pick a paint spec, tune your power, and take the same shared chassis out onto the street.", 14, Color.FromRgb(164, 183, 209)));
+        pageContent.Children.Add(Label("Cruise Tokyo in six drivable sports car variants. Pick a paint spec, tune your power, and take the shared chassis out onto the street.", 14, Color.FromRgb(164, 183, 209)));
         pageContent.Children.Add(Spacer(20));
         pageContent.Children.Add(MakeButton("START FREE DRIVE", () => SetPage(Page.Driving), true));
         pageContent.Children.Add(MakeButton("GARAGE  /  CAR SELECT", () => SetPage(Page.Garage), false));
@@ -319,7 +319,7 @@ internal sealed class MainWindow : Window
     {
         pageContent.Children.Add(Label("NEON GARAGE", 12, Color.FromRgb(48, 233, 255), true));
         pageContent.Children.Add(Label("MAKE IT YOURS", 31, Color.FromRgb(245, 248, 255), true));
-        pageContent.Children.Add(Label("Choose one of the four detailed shared-chassis variants. Their handling is consistent; power tunes improve acceleration and top speed.", 13, Color.FromRgb(164, 183, 209)));
+        pageContent.Children.Add(Label("Choose one of six shared-chassis variants. Two special editions feature two-tone paint. Power tunes improve acceleration and top speed.", 13, Color.FromRgb(164, 183, 209)));
         pageContent.Children.Add(Spacer(13));
         pageContent.Children.Add(Label(Cars[selectedCar].Name, 21, Color.FromRgb(255, 91, 177), true));
         pageContent.Children.Add(Label($"{Cars[selectedCar].Horsepower + tuneLevel * 35} HP  /  SHARED CHASSIS  /  TUNE {tuneLevel}/5", 13, Color.FromRgb(227, 237, 250)));
@@ -608,4 +608,3 @@ internal sealed class MainWindow : Window
         return button;
     }
 }
-
