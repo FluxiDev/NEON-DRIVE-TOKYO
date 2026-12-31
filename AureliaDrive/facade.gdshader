@@ -6,13 +6,15 @@ varying vec3 wn;
 float hash(vec2 p) { return fract(sin(dot(p,vec2(41.7,289.1)))*43758.5453); }
 void vertex() {
     wp=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
-    wn=normalize(mat3(MODEL_MATRIX)*NORMAL);
+    wn=normalize(MODEL_NORMAL_MATRIX*NORMAL);
 }
 void fragment() {
     float horizontal=abs(wn.x)>abs(wn.z)?wp.z:wp.x;
     vec2 grid=vec2(horizontal/1.65,wp.y/2.75);
     vec2 cell=fract(grid);
-    float pane=step(0.12,cell.x)*step(cell.x,0.88)*step(0.20,cell.y)*step(cell.y,0.83);
+    vec2 aa=clamp(fwidth(grid),vec2(0.002),vec2(0.20));
+    float pane=smoothstep(0.12-aa.x,0.12+aa.x,cell.x)*(1.0-smoothstep(0.88-aa.x,0.88+aa.x,cell.x))
+        *smoothstep(0.20-aa.y,0.20+aa.y,cell.y)*(1.0-smoothstep(0.83-aa.y,0.83+aa.y,cell.y));
     pane*=1.0-step(0.6,abs(wn.y));
     float variation=hash(floor(grid));
     float fresnel=pow(1.0-max(dot(NORMAL,VIEW),0.0),3.0);
