@@ -1,83 +1,46 @@
-# NEON DRIVE: TOKYO
+# NEON DRIVE: TOKYO — Windows v0.5.0
 
-**Playable 3D prototype · Windows x64 · v0.4.1**
+A native Windows x64 WPF 3D driving prototype. The self-contained
+NeonDriveTokyo.exe includes the .NET runtime and embedded vehicle models.
 
-NEON DRIVE: TOKYO is a native Windows desktop driving prototype built with .NET 8 and WPF 3D. Its four original anime-inspired sports car variants use shared, detailed GLB vehicle models, textured materials and animated wheels. The city remains a procedural Tokyo-inspired driving district.
+## Play
 
-## Download and play
-
-1. Open the [latest GitHub Release](https://github.com/FluxiDev/NEON-DRIVE-TOKYO/releases/latest).
-2. Download `NEON-DRIVE-TOKYO-win-x64.zip` and extract it, or download `NeonDriveTokyo.exe` directly.
-3. Run `NeonDriveTokyo.exe`.
-
-Both release downloads are self-contained and include the .NET runtime and the embedded car models. They are for Windows x64.
-
-## Playable features
-
-- A perspective 3D Tokyo-inspired avenue with a bright daylight sky, warm directional sun, reflective windows, city buildings, lane markings, street lights, distant skyline and moving traffic.
-- Six drivable variants: Red Meteor, Yellow Lightning, Stealth Shadow, White Blizzard, Sakura Pulse and Aurora Shift. The special editions use two-tone paint and contrasting accents.
-- GLB bodywork and interior geometry with imported PBR base-color textures; approximated metallic, roughness and emissive response in WPF 3D.
-- Animated wheel rotation, steering angle and brake assemblies in the driven vehicle model.
-- Garage selection for all six cars and five power-tune levels that change acceleration and top speed.
-- Keyboard driving, handbrake drifting, nitro, chase and bonnet cameras, working headlights and a speed / gear / RPM display.
-- Clear or rainy weather; wet-road grip changes while rain streaks are visible.
-- Daytime lighting is the new default; sunset and night remain selectable in settings.
-- Graphics settings for Low, Medium, High, Ultra or Custom world detail, window resolution, frame-rate cap, fullscreen and camera.
-- Settings, selected car, credits and tune level saved locally.
+Run NeonDriveTokyo.exe on 64-bit Windows. In the garage, select AURELIA /
+Titanium Teal to drive the new showcase model. The six previous variants
+remain available.
 
 ## Controls
 
-| Input | Action |
-| --- | --- |
-| W / Up | Accelerate |
-| S / Down | Brake / reverse |
-| D / Left | Steer left |
-| A / Right | Steer right |
-| Space | Handbrake / drift |
-| Shift | Nitro |
-| C | Switch chase / bonnet camera |
-| F | Toggle headlights |
-| Enter | Start from the title screen |
-| Escape | Pause / resume or leave a menu |
-| Left / Right in Garage | Select car |
+- W / Up: accelerate
+- S / Down: reverse or slow down
+- A / Left: steer left
+- D / Right: steer right
+- Space: handbrake drift
+- Shift: nitro
+- C: camera
+- F: headlights
+- Escape: pause
 
-## Settings and saves
+Graphics presets, time of day, rain, camera and resolution are in Settings.
 
-Open **Settings / Graphics** from the title screen or pause menu. The Custom preset uses the world-detail slider. Settings are written to `%LOCALAPPDATA%\NeonDriveTokyo\settings.json`.
+## Build
 
-## Build from source
+Install the .NET 8 SDK on Windows, then run
 
-Install the .NET 8 SDK on Windows, then run:
+    dotnet publish NEON-DRIVE-TOKYO.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
 
-~~~powershell
-dotnet restore .\NEON-DRIVE-TOKYO.csproj
-dotnet publish .\NEON-DRIVE-TOKYO.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o .\artifacts\publish
-Compress-Archive -Path .\artifacts\publish\* -DestinationPath .\artifacts\NEON-DRIVE-TOKYO-win-x64.zip -Force
-~~~
+The output is under bin/Release/net8.0-windows/win-x64/publish/.
 
-The GitHub Actions workflow builds the Windows ZIP for `v*` tags and attaches it to the matching Release.
+Run the embedded-model check with
 
-## Current scope
+    NeonDriveTokyo.exe --self-test C:\path\to\report.txt
 
-This is an early 3D driving slice, not the planned AAA open-world game. The city is one compact procedural district. It does not yet include Unreal Engine, Nanite/Lumen, high-detail licensed vehicles, pedestrians, anime characters, story missions, audio, multiplayer, Linux support or a streamed Japan-sized map. Those features are not represented as working in this build.
+The report contains model bounds and the exit code is nonzero on failure.
 
-The daylight look uses WPF 3D directional lighting, specular materials and a procedural sky/sun. It does not use a custom PBR or HLSL shader pipeline.
+## Scope
 
-## Project layout
-
-~~~text
-NEON-DRIVE-TOKYO.csproj   Windows WPF 3D application
-Program.cs                Application entry point
-MainWindow.cs             Menus, driving, settings and HUD
-Scene3D.cs                Procedural 3D city, traffic and imported drivable cars
-Assets/Cars/*.glb         Four embedded car variants used in-game
-GltfCarAsset.cs           Runtime GLB mesh, material, texture and wheel loader
-GameCars.cs               Shared car catalog for garage and driving setup
-GameSettings.cs           Saved settings and graphics presets
-docs/                     Development status and release instructions
-.github/workflows/        Windows build and release automation
-~~~
-
-## License
-
-Source code is MIT licensed. Vehicle names, geometry, interface and procedural graphics are original fictional content.
+This is a WPF driving prototype. Materials and lighting are approximated by
+WPF 3D. The separate Blender photographic renders and Unity source project
+are available in the unified showcase release; this executable does not run
+Blender or Unity and does not reproduce their rendering pipeline. Unity
+customization code is not part of this executable.
