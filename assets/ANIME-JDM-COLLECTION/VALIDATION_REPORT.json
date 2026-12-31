@@ -1,0 +1,98 @@
+[
+  {
+    "file": "RED_METEOR.glb",
+    "bytes": 7635704,
+    "objects": 323,
+    "meshes": 323,
+    "materials": 22,
+    "dimensions": [
+      4.7948,
+      2.27,
+      1.5678
+    ]
+  },
+  {
+    "file": "RED_METEOR.fbx",
+    "bytes": 5764012,
+    "objects": 323,
+    "meshes": 323,
+    "materials": 22,
+    "dimensions": [
+      4.7948,
+      2.27,
+      1.5678
+    ]
+  },
+  {
+    "file": "YELLOW_LIGHTNING.glb",
+    "bytes": 7641568,
+    "objects": 323,
+    "meshes": 323,
+    "materials": 22,
+    "dimensions": [
+      4.7948,
+      2.27,
+      1.5678
+    ]
+  },
+  {
+    "file": "YELLOW_LIGHTNING.fbx",
+    "bytes": 5770060,
+    "objects": 323,
+    "meshes": 323,
+    "materials": 22,
+    "dimensions": [
+      4.7948,
+      2.27,
+      1.5678
+    ]
+  },
+  {
+    "file": "STEALTH_SHADOW.glb",
+    "bytes": 7640976,
+    "objects": 323,
+    "meshes": 323,
+    "materials": 22,
+    "dimensions": [
+      4.7948,
+      2.27,
+      1.5678
+    ]
+  },
+  {
+    "file": "STEALTH_SHADOW.fbx",
+    "bytes": 5769324,
+    "objects": 323,
+    "meshes": 323,
+    "materials": 22,
+    "dimensions": [
+      4.7948,
+      2.27,
+      1.5678
+    ]
+  },
+  {
+    "file": "WHITE_BLIZZARD.glb",
+    "bytes": 7640888,
+    "objects": 323,
+    "meshes": 323,
+    "materials": 22,
+    "dimensions": [
+      4.7948,
+      2.27,
+      1.5678
+    ]
+  },
+  {
+    "file": "WHITE_BLIZZARD.fbx",
+    "bytes": 5769324,
+    "objects": 323,
+    "meshes": 323,
+    "materials": 22,
+    "dimensions": [
+      4.7948,
+      2.27,
+      1.5678
+    ]
+  }
+]
