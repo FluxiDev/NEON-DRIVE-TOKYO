@@ -7,6 +7,8 @@ var yaw := 0.0
 var steering := 0.0
 var roll := 0.0
 var rpm := 900.0
+var slip := 0.0
+var yaw_rate := 0.0
 var visual := Node3D.new()
 var model: Node3D
 var wheels: Array[Node3D] = []
@@ -33,6 +35,16 @@ var last_brake := false
 var rim_material := StandardMaterial3D.new()
 
 func _ready() -> void:
+    var contact := MeshInstance3D.new()
+    var plane := PlaneMesh.new()
+    plane.size = Vector2(2.85,5.5)
+    var shadow_mat := ShaderMaterial.new()
+    shadow_mat.shader = preload("res://contact_shadow.gdshader")
+    plane.material = shadow_mat
+    contact.mesh = plane
+    contact.position.y = 0.023
+    contact.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    add_child(contact)
     add_child(visual)
     model = MODEL.instantiate()
     visual.add_child(model)
@@ -132,10 +144,14 @@ func apply_preset() -> void:
             mat.albedo_color = preset.paint
             mat.metallic = preset.metallic
             mat.roughness = preset.roughness
+            mat.clearcoat_enabled = true
+            mat.clearcoat = 0.8 if float(preset.roughness) < 0.35 else 0.25
+            mat.clearcoat_roughness = 0.12 if float(preset.roughness) < 0.35 else 0.42
         if "safety glass" in n:
             mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-            var c: Color = mat.albedo_color
-            c.a = clampf(0.12 + float(preset.tint)*0.72, 0.1, 0.9)
+            mat.metallic = 0.05
+            mat.roughness = 0.07
+            var c := Color(0.12,0.20,0.25,clampf(0.12 + float(preset.tint)*0.72,0.1,0.9))
             mat.albedo_color = c
     visual.position.y = float(preset.height)
     for node in original_spokes: node.visible = int(preset.rims) == 0
@@ -185,10 +201,18 @@ func step(dt: float, throttle: float, steer: float, brake: float, boost: bool, c
     longitudinal = move_toward(longitudinal, 0.0, (0.3 + absf(longitudinal)*0.018 + longitudinal*longitudinal*0.002)*dt)
     longitudinal = clampf(longitudinal, -12.0, 65.0 + int(preset.engine)*4.0)
     steering = move_toward(steering, steer, dt * 2.8)
-    var grip := (0.75 if wet else 1.0) * (0.24 if brake > 0 else 1.0)
-    var turn := steering * minf(absf(longitudinal) * 0.11, 1.65) * signf(longitudinal)
-    yaw -= turn * grip * dt
-    lateral = move_toward(lateral, -steering * absf(longitudinal) * (0.20 if brake > 0 else 0.035), dt * (8.0 * grip))
+    # Bicycle model with a speed-dependent steering lock and a tire grip limit.
+    # The handbrake reduces rear grip and allows a sustained lateral slide.
+    var mu := (0.72 if wet else 1.05) * (0.32 if brake > 0 else 1.0)
+    var steer_angle := steering * lerpf(0.52,0.12,clampf(absf(longitudinal)/48.0,0,1))
+    var desired_yaw := -longitudinal * tan(steer_angle) / 2.71
+    var yaw_limit := mu * 9.81 / maxf(absf(longitudinal), 1.0)
+    var limited_yaw := clampf(desired_yaw,-yaw_limit,yaw_limit)
+    yaw_rate = move_toward(yaw_rate,limited_yaw,dt * (3.0 if brake > 0 else 5.0))
+    yaw += yaw_rate * dt
+    var target_slip := -steering * absf(longitudinal) * (0.22 if brake > 0 else 0.025)
+    lateral = move_toward(lateral,target_slip,dt * 9.81 * mu)
+    slip = absf(lateral) / maxf(absf(longitudinal), 3.0)
     forward = Vector3.FORWARD.rotated(Vector3.UP, yaw)
     f = Vector2(forward.x, forward.z)
     right = Vector2(-f.y, f.x)
@@ -210,6 +234,18 @@ func step(dt: float, throttle: float, steer: float, brake: float, boost: bool, c
         wheels[i].basis = wheel_basis[i] * Basis(Vector3.RIGHT, roll)
     for i in steer_pivots.size():
         steer_pivots[i].basis = Basis(Vector3.UP, -steering*0.42) * steer_basis[i]
-    visual.rotation.z = lerpf(visual.rotation.z, -steering * minf(absf(speed)/100.0, 0.045), dt*5)
+    visual.rotation.z = lerpf(visual.rotation.z, -yaw_rate * minf(absf(speed)/45.0,0.075), dt*5)
+    visual.rotation.x = lerpf(visual.rotation.x,clampf(-throttle*0.022+brake*0.035,-0.04,0.04),dt*4)
     rpm = lerpf(rpm, 850.0 + absf(speed)*115.0 + absf(throttle)*550.0, dt*4)
     update_lamps()
+
+func reset_at(p: Vector3, heading: float) -> void:
+    position = p
+    yaw = heading
+    rotation.y = heading
+    velocity_2d = Vector2.ZERO
+    speed = 0
+    steering = 0
+    yaw_rate = 0
+    slip = 0
+    visual.rotation = Vector3.ZERO
