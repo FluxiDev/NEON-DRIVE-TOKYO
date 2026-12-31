@@ -13,7 +13,8 @@ internal static class GameCars
         new("STEALTH SHADOW  /  TYPE-03 MATTE", "STEALTH_SHADOW.glb", 410),
         new("WHITE BLIZZARD  /  TYPE-04 PEARL", "WHITE_BLIZZARD.glb", 410),
         new("SAKURA PULSE  /  SPECIAL-01", "RED_METEOR.glb", 440, CarFinish.Sakura),
-        new("AURORA SHIFT  /  SPECIAL-02", "WHITE_BLIZZARD.glb", 440, CarFinish.Aurora)
+        new("AURORA SHIFT  /  SPECIAL-02", "WHITE_BLIZZARD.glb", 440, CarFinish.Aurora),
+        new("AURELIA  /  TITANIUM TEAL", "AURELIA.glb", 485)
     };
 
     public static CarDefinition Get(int index) => All[Math.Clamp(index, 0, All.Length - 1)];
